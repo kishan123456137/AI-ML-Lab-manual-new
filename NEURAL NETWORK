@@ -1,0 +1,88 @@
+import numpy as np
+
+# Sigmoid activation function
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# XOR input and target output
+X = np.array([
+    [0, 0],
+    [0, 1],
+    [1, 0],
+    [1, 1]
+])
+
+y = np.array([
+    [0],
+    [1],
+    [1],
+    [0]
+])
+
+# Initialize weights and biases
+np.random.seed(1)
+
+W1 = np.random.randn(2, 4) * 0.5
+b1 = np.zeros((1, 4))
+
+W2 = np.random.randn(4, 1) * 0.5
+b2 = np.zeros((1, 1))
+
+# Learning rate and number of iterations
+learning_rate = 0.8
+epochs = 20000
+
+# Training using backpropagation
+for epoch in range(epochs):
+
+    # Step 1: Forward propagation
+    hidden_input = np.dot(X, W1) + b1
+    hidden_output = sigmoid(hidden_input)
+
+    final_input = np.dot(hidden_output, W2) + b2
+    predicted_output = sigmoid(final_input)
+
+    # Step 2: Calculate output error
+    output_error = predicted_output - y
+
+    # Step 3: Backpropagation
+    d_output = output_error
+
+    dW2 = np.dot(hidden_output.T, d_output) / len(X)
+    db2 = np.mean(d_output, axis=0, keepdims=True)
+
+    hidden_error = np.dot(d_output, W2.T)
+    d_hidden = hidden_error * hidden_output * (1 - hidden_output)
+
+    dW1 = np.dot(X.T, d_hidden) / len(X)
+    db1 = np.mean(d_hidden, axis=0, keepdims=True)
+
+    # Step 4: Update weights and biases
+    W2 = W2 - learning_rate * dW2
+    b2 = b2 - learning_rate * db2
+
+    W1 = W1 - learning_rate * dW1
+    b1 = b1 - learning_rate * db1
+
+# Test the trained neural network
+hidden_output = sigmoid(np.dot(X, W1) + b1)
+predicted_output = sigmoid(np.dot(hidden_output, W2) + b2)
+
+# Convert probabilities into binary predictions
+predicted_classes = (predicted_output >= 0.5).astype(int)
+
+# Display results
+print("XOR Neural Network Results")
+print("--------------------------")
+
+for i in range(len(X)):
+    print(
+        "Input:", X[i],
+        "Actual:", y[i][0],
+        "Predicted:", predicted_classes[i][0],
+        "Probability:", round(predicted_output[i][0], 4)
+    )
+
+accuracy = np.mean(predicted_classes == y) * 100
+
+print("\nTraining Accuracy:", accuracy, "%")
