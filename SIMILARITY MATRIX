@@ -1,0 +1,110 @@
+import numpy as np
+import pandas as pd
+
+# Step 1: Create a movie rating dataset
+ratings = {
+    'Inception':    [5, 5, 1, 4, 1],
+    'Titanic':      [1, 1, 5, 2, 5],
+    'Avatar':       [5, 4, 2, 5, 1],
+    'Matrix':       [4, 5, 1, 4, 2],
+    'Notebook':     [1, 1, 5, 1, 5],
+    'Interstellar': [np.nan, 5, 2, 4, 1],
+    'Martian':      [np.nan, 5, 1, 5, 1]
+}
+
+df = pd.DataFrame(
+    ratings,
+    index=['User1', 'User2', 'User3', 'User4', 'User5']
+)
+
+print("User-Movie Rating Matrix:")
+print(df)
+
+# Step 2: Calculate average rating of each user
+user_mean = df.mean(axis=1)
+
+# Step 3: Center ratings by subtracting user averages
+centered = df.sub(user_mean, axis=0)
+
+# Replace missing values with zero for similarity calculation
+centered_filled = centered.fillna(0)
+
+# Step 4: Calculate cosine similarity between users
+matrix = centered_filled.to_numpy()
+
+dot_product = np.dot(matrix, matrix.T)
+
+norms = np.linalg.norm(matrix, axis=1)
+
+denominator = np.outer(norms, norms)
+
+similarity = np.divide(
+    dot_product,
+    denominator,
+    out=np.zeros_like(dot_product),
+    where=denominator != 0
+)
+
+similarity_df = pd.DataFrame(
+    similarity,
+    index=df.index,
+    columns=df.index
+)
+
+print("\nUser Similarity Matrix:")
+print(similarity_df.round(2))
+
+# Step 5: Select the target user
+target_user = 'User1'
+
+# Step 6: Predict ratings for movies not yet rated
+predicted_ratings = {}
+
+for movie in df.columns:
+
+    if pd.isna(df.loc[target_user, movie]):
+
+        numerator = 0
+        denominator = 0
+
+        for other_user in df.index:
+
+            if other_user == target_user:
+                continue
+
+            rating = df.loc[other_user, movie]
+
+            if pd.notna(rating):
+
+                sim = similarity_df.loc[target_user, other_user]
+
+                if sim > 0:
+                    numerator += sim * (
+                        rating - user_mean[other_user]
+                    )
+                    denominator += sim
+
+        if denominator > 0:
+            prediction = (
+                user_mean[target_user]
+                + numerator / denominator
+            )
+        else:
+            prediction = df[movie].mean()
+
+        # Keep predicted ratings within the 1–5 scale
+        predicted_ratings[movie] = np.clip(
+            prediction, 1, 5
+        )
+
+# Step 7: Recommend movies
+recommendations = pd.Series(
+    predicted_ratings
+).sort_values(ascending=False)
+
+print("\nRecommended Movies for", target_user)
+
+if len(recommendations) > 0:
+    print(recommendations.round(2))
+else:
+    print("No new movies available for recommendation.")
