@@ -1,0 +1,95 @@
+
+# Experiment 2: Linear Regression using Gradient Descent
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Step 1: Create dataset
+# Hours studied
+X = np.array([1, 2, 3, 4, 5, 6, 7, 8], dtype=float)
+
+# Marks obtained
+y = np.array([35, 40, 50, 55, 65, 70, 75, 85], dtype=float)
+
+# Step 2: Standardize input data
+mean_x = np.mean(X)
+std_x = np.std(X)
+
+X_scaled = (X - mean_x) / std_x
+
+# Step 3: Initialize parameters
+w = 0.0
+b = np.mean(y)
+
+learning_rate = 0.05
+epochs = 2000
+m = len(X)
+
+# Store errors
+loss_history = []
+
+# Step 4: Gradient Descent
+for i in range(epochs):
+
+    # Prediction
+    y_pred = w * X_scaled + b
+
+    # Calculate error
+    error = y_pred - y
+
+    # Calculate gradients
+    dw = (2 / m) * np.sum(error * X_scaled)
+    db = (2 / m) * np.sum(error)
+
+    # Update weight and bias
+    w = w - learning_rate * dw
+    b = b - learning_rate * db
+
+    # Calculate Mean Squared Error
+    mse = np.mean(error ** 2)
+    loss_history.append(mse)
+
+# Step 5: Final predictions
+predictions = w * X_scaled + b
+
+# Step 6: Model evaluation
+mse = np.mean((y - predictions) ** 2)
+
+ss_total = np.sum((y - np.mean(y)) ** 2)
+ss_residual = np.sum((y - predictions) ** 2)
+
+r2 = 1 - (ss_residual / ss_total)
+
+# Step 7: Display results
+print("Weight:", w)
+print("Bias:", b)
+
+print("\nMean Squared Error:", round(mse, 3))
+print("R-squared:", round(r2, 3))
+
+print("\nActual Marks vs Predicted Marks")
+
+for actual, predicted in zip(y, predictions):
+    print("Actual:", actual,
+          "Predicted:", round(predicted, 2))
+
+# Step 8: Plot regression line
+plt.scatter(X, y, color='blue', label='Actual Data')
+
+order = np.argsort(X)
+
+plt.plot(X[order], predictions[order],
+         color='red', label='Regression Line')
+
+plt.xlabel("Hours Studied")
+plt.ylabel("Marks Obtained")
+plt.title("Linear Regression using Gradient Descent")
+plt.legend()
+plt.show()
+
+# Step 9: Plot loss reduction
+plt.plot(loss_history)
+plt.xlabel("Epochs")
+plt.ylabel("Mean Squared Error")
+plt.title("Gradient Descent Loss Reduction")
+plt.show()
