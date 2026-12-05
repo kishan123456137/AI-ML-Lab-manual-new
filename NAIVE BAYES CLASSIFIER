@@ -1,0 +1,123 @@
+
+# Experiment 4: Naive Bayes Classifier Using CSV Dataset
+
+# Step 1: Import libraries
+import pandas as pd
+
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    classification_report
+)
+
+# Step 2: Create sample dataset
+data = {
+    'Outlook': [
+        'Sunny', 'Sunny', 'Overcast', 'Rain',
+        'Rain', 'Rain', 'Overcast', 'Sunny',
+        'Sunny', 'Rain', 'Sunny', 'Overcast',
+        'Overcast', 'Rain'
+    ],
+
+    'Temperature': [
+        'Hot', 'Hot', 'Mild', 'Cool',
+        'Cool', 'Mild', 'Cool', 'Mild',
+        'Cool', 'Mild', 'Mild', 'Hot',
+        'Mild', 'Cool'
+    ],
+
+    'Humidity': [
+        'High', 'High', 'High', 'Normal',
+        'Normal', 'High', 'Normal', 'High',
+        'Normal', 'Normal', 'Normal', 'High',
+        'Normal', 'High'
+    ],
+
+    'Windy': [
+        'False', 'True', 'False', 'False',
+        'True', 'True', 'True', 'False',
+        'False', 'False', 'True', 'True',
+        'False', 'True'
+    ],
+
+    'Play': [
+        'No', 'No', 'Yes', 'Yes',
+        'No', 'No', 'Yes', 'No',
+        'Yes', 'Yes', 'Yes', 'Yes',
+        'Yes', 'No'
+    ]
+}
+
+df = pd.DataFrame(data)
+
+# Step 3: Store dataset in CSV file
+df.to_csv('weather.csv', index=False)
+
+print("Dataset saved successfully!")
+print(df)
+
+# Step 4: Convert categorical data into numerical data
+X = pd.get_dummies(df.drop('Play', axis=1))
+y = df['Play']
+
+# Step 5: Split data into training and testing sets
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.30,
+    random_state=7,
+    stratify=y
+)
+
+# Step 6: Create Naive Bayes classifier
+model = GaussianNB()
+
+# Step 7: Train the model
+model.fit(X_train, y_train)
+
+# Step 8: Test the model
+y_pred = model.predict(X_test)
+
+print("\nActual Values:")
+print(y_test.values)
+
+print("\nPredicted Values:")
+print(y_pred)
+
+# Step 9: Calculate accuracy
+accuracy = accuracy_score(y_test, y_pred)
+
+print("\nModel Accuracy:",
+      round(accuracy * 100, 2), "%")
+
+# Step 10: Display confusion matrix
+print("\nConfusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+# Step 11: Display classification report
+print("\nClassification Report:")
+print(classification_report(
+    y_test,
+    y_pred,
+    zero_division=0
+))
+
+# Step 12: Predict a new sample
+new_data = pd.DataFrame([{
+    'Outlook': 'Sunny',
+    'Temperature': 'Cool',
+    'Humidity': 'High',
+    'Windy': 'False'
+}])
+
+new_data_encoded = pd.get_dummies(new_data)
+
+new_data_encoded = new_data_encoded.reindex(
+    columns=X.columns,
+    fill_value=0
+)
+
+prediction = model.predict(new_data_encoded)
+
+print("\nNew Sample Prediction:", prediction[0])
